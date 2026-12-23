@@ -2,14 +2,13 @@
   <Folder Name="/Элементы решения/">
     <File Path="README.md" />
   </Folder>
-  <Project Path="CreateConfig/CreateConfig.csproj" Id="bea379be-3426-420a-9ebd-b078fc577514">
-    <BuildDependency Project="HostLibrary/HostLibrary.csproj" />
-  </Project>
-  <Project Path="DiskAvalailbleSpace/DiskAvalailbleSpace.csproj" Id="81d1c689-8246-4067-88e9-1b791a34d333">
-    <BuildDependency Project="HostLibrary/HostLibrary.csproj" />
-  </Project>
-  <Project Path="HostChecker/CheckBackup.csproj">
-    <BuildDependency Project="HostLibrary/HostLibrary.csproj" />
-  </Project>
-  <Project Path="HostLibrary/HostLibrary.csproj" />
+  <Project Path="ConfigDiff/ConfigDiff.csproj" Id="bb74c29b-565f-4017-88cf-8c5d42667db1" />
+  <Project Path="CreateConfig/CreateConfig.csproj" Id="bea379be-3426-420a-9ebd-b078fc577514" />
+  <Project Path="DiskAvalailbleSpace/DiskAvalailbleSpace.csproj" Id="81d1c689-8246-4067-88e9-1b791a34d333" />
+  <Project Path="HostChecker/CheckBackup.csproj" />
+  <Project Path="Shared/Shared.csproj" Id="2b960b89-a342-4b34-9e60-c56530446447" />
+  <Project Path="WebUi/WebUi.csproj" Id="ed54186a-a4d3-4173-a66c-4106e75d618d" />
+  <Properties Name="SolutionProperties">
+    <Property Name="WorkspaceFolder" Value="bin\Debug\net10.0" />
+  </Properties>
 </Solution>

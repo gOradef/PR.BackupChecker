@@ -1,6 +1,6 @@
 ﻿using FluentFTP;
-using HostLibrary.Classes;
-using HostLibrary.Config;
+using Shared.Services;
+using Shared.Models.Config;
 using Microsoft.CSharp.RuntimeBinder;
 using System;
 using System.Collections.Generic;
@@ -12,8 +12,8 @@ namespace HostChecker.Services
 {
     class BackupChecker : HostClient
     {
-        private List<HostPath> Paths;
-        private ResultBackupItemBuilder ResultItemBuilder;
+        private readonly List<HostPath> Paths;
+        private readonly ResultBackupItemBuilder ResultItemBuilder;
         private string HostName; // Сохраняем имя хоста для использования в ошибках
 
         internal List<ResultItem> Check()
@@ -28,7 +28,7 @@ namespace HostChecker.Services
                 // Если нет включенных путей, возвращаем пустой список
                 // В основном методе это будет обработано как NO_BACKUPS
 #if DEBUG
-                _logger.Debug($"No enabled paths found for host {client.Host}");
+                Logger.Debug($"No enabled paths found for host {client.Host}");
 #endif
                 return results;
             }
@@ -41,7 +41,7 @@ namespace HostChecker.Services
                     if (!client.DirectoryExists(path.Path))
                     {
 #if DEBUG
-                        _logger.Debug($"Directory {path.Path} does not exist on host {client.Host}");
+                        Logger.Debug($"Directory {path.Path} does not exist on host {client.Host}");
 #endif
                         // Добавляем запись о том, что директория не существует
                         results.Add(ResultItemBuilder.Create(
@@ -59,7 +59,7 @@ namespace HostChecker.Services
                     if (files == null || !files.Any())
                     {
 #if DEBUG
-                        _logger.Debug($"Directory {path.Path} is empty on host {client.Host}");
+                        Logger.Debug($"Directory {path.Path} is empty on host {client.Host}");
 #endif
                         // Добавляем запись о пустой директории
                         results.Add(ResultItemBuilder.Create(
@@ -87,7 +87,7 @@ namespace HostChecker.Services
                     if (!result.Any())
                     {
 #if DEBUG
-                        _logger.Debug($"No backup files with valid extensions found in {path.Path} on host {client.Host}");
+                        Logger.Debug($"No backup files with valid extensions found in {path.Path} on host {client.Host}");
 #endif
                         // Добавляем запись о том, что бекапов с нужными расширениями нет
                         results.Add(ResultItemBuilder.Create(
@@ -115,7 +115,7 @@ namespace HostChecker.Services
                 catch (Exception ex)
                 {
 #if DEBUG
-                    _logger.Debug($"Error checking path {path.Path} on host {client.Host}: {ex.Message}");
+                    Logger.Debug($"Error checking path {path.Path} on host {client.Host}: {ex.Message}");
 #endif
                     // Добавляем запись об ошибке при проверке конкретного пути
                     results.Add(ResultItemBuilder.Create(
@@ -133,7 +133,7 @@ namespace HostChecker.Services
                 .ThenBy(el => el.BackupName)
                 .ThenBy(el => el.ModifiedTime))
             {
-                _logger.Debug($"{el.Status}: {el.ModifiedTime}\t{el.BackupName}\t{el.Path}");
+                Logger.Debug($"{el.Status}: {el.ModifiedTime}\t{el.BackupName}\t{el.Path}");
             }
 #endif
             return results;

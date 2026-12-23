@@ -21,7 +21,7 @@ Zabbix Agent с последующим формирование discovery rule �
 	- CreateConfig. Генерания hosts.json
 	- CheckBackup. Проверка бекапов, используя пути из hosts.json
 	- DiskAvailableSpace. Сбор данных о накопителях RAID, используя hosts.json.
-	- HostLibrary. Библиотека, для проектов выше.
+	- Shared. Библиотека, для проектов выше.
 
 ## Attachments
 ![RaidStatusOnHosts](_Attachments/RAIDStats.png)

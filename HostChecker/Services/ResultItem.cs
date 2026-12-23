@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using HostLibrary.Config;
+using Shared.Models.Config;
 
 namespace HostChecker.Services
 {

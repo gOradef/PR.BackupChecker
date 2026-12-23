@@ -1,5 +1,5 @@
 ﻿using FluentFTP;
-using HostLibrary.Config;
+using Shared.Models.Config;
 using Renci.SshNet;
 using System.Text.Json;
 
@@ -16,40 +16,46 @@ namespace CreateConfig
 
             if (Console.ReadKey(true).Key == ConsoleKey.C)
             {
-                Func<HostCreditionals?> createNewHostCreds = () =>
+                static HostCreditionals? createNewHostCreds()
                 {
                     Console.Write("Enter ip address of host: ");
-                    var host = Console.ReadLine();
+                    string host = Console.ReadLine()!;
 
                     // FTP
                     Console.WriteLine("--- Ftp config --- \n");
 
                     Console.Write("Enter ftp username: ");
-                    var ftpUsername = Console.ReadLine();
+                    string ftpUsername = Console.ReadLine()!;
 
                     Console.Write("Enter ftp password: ");
-                    var ftpPassword = Console.ReadLine();
+                    string ftpPassword = Console.ReadLine()!;
 
                     Console.Write("Enter path to root backup folder on host (by default '/'): ");
                     var ftpRootPath = Console.ReadLine();
 
                     // SSH
                     Console.WriteLine("--- Ssh config --- \n");
+                    Console.Write("Enter ssh username (ftp value by default): ");
+                    string SshUsername = Console.ReadLine()!;
+
+                    Console.Write("Enter ssh password (ftp value by default): ");
+                    string SshPassword = Console.ReadLine()!;
 
                     Console.Write("Enter ssh port (22 by default): ");
                     var SshPort = int.Parse(Console.ReadLine()!);
-
-                    Console.Write("Enter ssh username (ftp value by default): ");
-                    var SshUsername = Console.ReadLine();
-
-                    Console.Write("Enter ssh password (ftp value by default): ");
-                    var SshPassword = Console.ReadLine();
+                    
 
 
 
                     ftpRootPath ??= "/";
-                    SshUsername ??= ftpUsername;
-                    SshPassword ??= ftpPassword;
+                    if (SshUsername == "")
+                    {
+                        SshUsername = ftpUsername;
+                    }
+                    if (SshPassword == "")
+                    {
+                        SshPassword = ftpPassword;
+                    }
 
                     if (SshPort == null)
                     {
@@ -61,8 +67,8 @@ namespace CreateConfig
                         $"Host: {host} \n" +
                         $"FTP: User: {ftpUsername} \n" +
                         $"FTP: Password: {ftpUsername} \n" +
-                        $"SSH: User: {SshUsername}" +
-                        $"SSH: Password: {SshPassword}" +
+                        $"SSH: User: {SshUsername} \n" +
+                        $"SSH: Password: {SshPassword} \n" +
                         $"SSH Port: {SshPort} \n" +
                         $"Root backup folder: {ftpRootPath}");
                     Console.WriteLine("Press 'n' to reassign the host \n " +
@@ -86,7 +92,7 @@ namespace CreateConfig
                         using var ftpClient = new FtpClient(host, ftpUsername, ftpPassword);
                         ftpClient.Config.EncryptionMode = FtpEncryptionMode.Explicit;
                         ftpClient.Config.ValidateAnyCertificate = true;
-                        
+
                         using var sshClient = new SshClient(host, SshPort, SshUsername, SshPassword);
 
                         try
@@ -98,7 +104,7 @@ namespace CreateConfig
                             Console.WriteLine($"Sucsessfully able to connect the host. Adding {host} to config...");
                             return new HostCreditionals(host, new(ftpUsername, ftpPassword, ftpRootPath), new(SshPort, SshUsername, SshPassword));
                         }
-                        catch (Exception ex)
+                        catch 
                         {
                             Console.WriteLine($"Host {host} can not able to estalbish connection. Check creditionals");
                             Console.WriteLine($"Add host to config anyway? (y/n)");
@@ -114,7 +120,7 @@ namespace CreateConfig
                         }
                     }
                     return null;
-                };
+                }
 
                 List<HostCreditionals> configs = new();
                 while (true)
@@ -142,7 +148,7 @@ namespace CreateConfig
                 Console.WriteLine("=== Started scanning hosts on backup pattern... ===");
                 List<Task<List<ResultItem>>> resultsTasks = [];
 
-                _hostsConfig = configs.Select(c => new HostConfig(c, new List<HostPath>())).ToList();
+                _hostsConfig = [.. configs.Select(c => new HostConfig(c, []))];
 
                 foreach (var creds in configs)
                 {
@@ -179,7 +185,7 @@ namespace CreateConfig
                         if (hostCfg != null)
                         {
                             var index = _hostsConfig.IndexOf(hostCfg);
-                            _hostsConfig[index] = hostCfg with { Paths = elHost.Result.Select(a => a.path).ToList() };
+                            _hostsConfig[index] = hostCfg with { Paths = elHost.Result.Select(a => a.HostPath).ToList() };
                         }
                     }
                 }

@@ -1,5 +1,5 @@
-﻿using DiskAvalailbleSpace;
-using HostLibrary.Config;
+﻿using DiskAvalailbleSpace.Models;
+using Shared.Models.Config;
 using Renci.SshNet;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -8,42 +8,11 @@ namespace DiskAvalailbleSpace
 {
     internal class Program
     {
-        class VolumeInfo
-        {
-            public string Filesystem { get; set; }
-            public string Size { get; set; }
-            public string Used { get; set; }
-            public string Available { get; set; }
-            public string UsePercent { get; set; }
-            public string MountPoint { get; set; }
-            public string VolumeType { get; set; }
-        }
-
-        class HostResult
-        {
-            public string Host { get; set; }
-            public bool Success { get; set; }
-            public List<VolumeInfo> Volumes { get; set; }
-            public long TotalSizeBytes { get; set; }
-            public long TotalUsedBytes { get; set; }
-            public long TotalAvailableBytes { get; set; }
-            public int TotalUsagePercent { get; set; }
-            public string Error { get; set; }
-        }
-
         static async Task Main(string[] args)
         {
             try
             {
-                if (!File.Exists("hosts.json"))
-                {
-                    var errorResponse = new { error = "No hosts.json provided in workdir" };
-                    Console.WriteLine(JsonSerializer.Serialize(errorResponse));
-                    return;
-                }
-
-                var hostsConfig = JsonSerializer.Deserialize<List<HostConfig>>(
-                    File.ReadAllText("hosts.json"))!;
+                var hostsConfig = Shared.HostLoader.LoadCurrentConfig();
 
                 var tasks = hostsConfig.Select(hostConfig => Task.Run(() =>
                 {

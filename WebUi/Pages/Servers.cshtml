@@ -1,0 +1,14 @@
+@page
+@model ServersModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Servers</h1>
+    <ul>
+        @foreach(var s in this.Model.servers) {
+            <li>@s.Creditionals.Host</li>
+        }
+    </ul>
+</div>

@@ -1,7 +1,7 @@
 ﻿using CreateConfig;
 using FluentFTP;
-using HostLibrary.Classes;
-using HostLibrary.Config;
+using Shared.Models.Config;
+using Shared.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,18 +12,18 @@ namespace CreateConfig
     /// Scans given host resursavelly across all directories presented on host. 
     /// If supported backup extensions is finded, then loads up path to them into hosts.json
     /// </summary>
-    internal class HostPathsResolver : HostClient
+    public class HostPathsResolver : HostClient
     {
         ResultPathItemBuilder builder;
 
-        internal HostPathsResolver(FtpClient client) : base(client, "HostPathsResolver")
+        public HostPathsResolver(FtpClient client) : base(client, "HostPathsResolver")
         {
             builder = new(client.Host);
         }
 
-        internal List<ResultItem> GetPaths()
+        public List<ResultItem> GetPaths()
         {
-            _logger.Info("Started searching for backups paths");
+            Logger.Info("Started searching for backups paths");
 
             var result = new List<ResultItem>();
             var rootPath = client.GetWorkingDirectory();
@@ -67,11 +67,11 @@ namespace CreateConfig
                 }
                 catch (Exception ex)
                 {
-                    _logger.Error($"Failed to scan directory {currentDir}: {ex.Message}");
+                    Logger.Error($"Failed to scan directory {currentDir}: {ex.Message}");
                 }
             }
 
-            _logger.Info($"Found {result.Count} directories containing backup files");
+            Logger.Info($"Found {result.Count} directories containing backup files");
 
             return result;
         }

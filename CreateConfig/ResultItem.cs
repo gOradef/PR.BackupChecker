@@ -1,11 +1,11 @@
-﻿using HostLibrary.Config;
+﻿using Shared.Models.Config;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace CreateConfig
 {
-    internal record ResultItem(string Host, HostPath path);
+    public record ResultItem(string Host, HostPath HostPath);
 
     internal class ResultPathItemBuilder(string Host) // for paths resolver
     {

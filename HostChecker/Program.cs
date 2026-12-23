@@ -8,38 +8,19 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
-using HostLibrary.Config;
+using Shared.Models.Config;
 
-namespace HostChecker
+namespace CheckBackup
 {
     internal class Program
     {
-        private static List<HostConfig> _hostsConfig = [];
-        private static readonly List<Task<List<ResultItem>>> BackupsResultTasks = [];
-
-        private static void UseExistedConfig() {
-            try
-            {
-                var options = new JsonSerializerOptions { WriteIndented = true };
-                _hostsConfig = JsonSerializer.Deserialize<List<HostConfig>>(File.ReadAllText("hosts.json"))!;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Can not deserialize hosts.json. Check correctness of the file. {ex.Message}");
-                throw new Exception("Error with deserialization of the file.");
-            }
-        }
-        
+        private static IEnumerable<HostConfig> _hostsConfig = [];
+        private static readonly List<Task<List<ResultItem>>> BackupsResultTasks = [];      
         
 
         private static void LoadHostsConfig(string[] args)
         {
-            if (args.Length == 0 && File.Exists("hosts.json"))
-                UseExistedConfig();
-            else if (args.Length == 0 && !File.Exists("hosts.json"))
-            {
-                throw new Exception("No hosts.json provided. Run file 'CreateConfig' to create config first");
-            }
+            _hostsConfig = Shared.HostLoader.LoadCurrentConfig();
         }
         
         private static void RunCheckBackups()
@@ -82,7 +63,7 @@ namespace HostChecker
             for (int i = 0; i < BackupsResultTasks.Count; i++)
             {
                 var hostBackupsTask = BackupsResultTasks[i];
-                var hostConfig = _hostsConfig[i];
+                var hostConfig = _hostsConfig.ElementAt(i);
                 var hostName = hostConfig.Creditionals.Host;
 
                 if (hostBackupsTask.IsFaulted)
